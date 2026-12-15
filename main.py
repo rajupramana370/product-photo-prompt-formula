@@ -80,6 +80,19 @@ def gate_check(text):
     # The example must resolve the slots, not repeat the brackets.
     if "[" in lines[1] or "]" in lines[1]:
         raise ValueError("example must resolve slots, not contain brackets")
+    # The example must be shootable: a concrete angle, a real lens with
+    # aperture, named lighting, and the frame-fill percentage resolved.
+    example = lines[1].lower()
+    for concrete in ("45\u00b0", "85mm", "f/8", "softbox", "fill", "80%"):
+        if concrete not in example:
+            raise ValueError(f"example is missing concrete detail: {concrete}")
+    # Both lines must carry the fixed quality locks verbatim, so a
+    # slot swap can never quietly drop sharpness or color fidelity.
+    for line in lines:
+        for lock in ("tack-sharp", "true-to-life color", "soft contact shadow",
+                     "no hands/props/extra text"):
+            if lock not in line.lower():
+                raise ValueError(f"line is missing quality lock: {lock}")
     return len(text), len(words)
 
 
